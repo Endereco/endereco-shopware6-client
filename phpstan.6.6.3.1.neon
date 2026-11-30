@@ -1,6 +1,6 @@
 includes:
     - ./phpstan-disallow-calls.neon
-    - ./vendor/spaze/phpstan-disallowed-calls/extension.neon
+    - ./tools/phpstan/vendor/spaze/phpstan-disallowed-calls/extension.neon
 
 parameters:
     level: 8

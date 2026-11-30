@@ -42,9 +42,7 @@
     "require-dev": {
         "squizlabs/php_codesniffer": "^4.0",
         "phpunit/phpunit": "^12.5",
-        "phpstan/phpstan": "^1.10",
-        "phpmd/phpmd": "^2.15",
-        "spaze/phpstan-disallowed-calls": "^4.6"
+        "phpmd/phpmd": "^2.15"
     },
     "scripts": {
         "qa": [
@@ -63,16 +61,16 @@
         "phpcs":  "phpcs  --standard=PSR12 --extensions=php --ignore=vendor/*,shops/*,node_modules/* -p ./src",
         "phpcbf": "phpcbf --standard=PSR12 --extensions=php --ignore=vendor/*,shops/*,node_modules/* -p ./src",
         "phpstan": [
-            "phpstan analyse -c phpstan.6.6.0.0.neon --memory-limit=-1",
-            "phpstan analyse -c phpstan.6.6.1.2.neon --memory-limit=-1",
-            "phpstan analyse -c phpstan.6.6.3.1.neon --memory-limit=-1",
-            "phpstan analyse -c phpstan.6.6.4.1.neon --memory-limit=-1",
-            "phpstan analyse -c phpstan.6.6.5.1.neon --memory-limit=-1",
-            "phpstan analyse -c phpstan.6.6.6.1.neon --memory-limit=-1",
-            "phpstan analyse -c phpstan.6.6.7.1.neon --memory-limit=-1",
-            "phpstan analyse -c phpstan.6.6.8.2.neon --memory-limit=-1",
-            "phpstan analyse -c phpstan.6.6.9.0.neon --memory-limit=-1",
-            "phpstan analyse -c phpstan.6.6.10.31.neon --memory-limit=-1"
+            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.0.0.neon --memory-limit=-1",
+            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.1.2.neon --memory-limit=-1",
+            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.3.1.neon --memory-limit=-1",
+            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.4.1.neon --memory-limit=-1",
+            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.5.1.neon --memory-limit=-1",
+            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.6.1.neon --memory-limit=-1",
+            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.7.1.neon --memory-limit=-1",
+            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.8.2.neon --memory-limit=-1",
+            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.9.0.neon --memory-limit=-1",
+            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.10.31.neon --memory-limit=-1"
         ],
         "build-admin": "./build_admin.sh",
         "phpmd": "./check_phpmd.sh",
@@ -80,6 +78,7 @@
         "phpcheckimports": "php check_imports.php",
         "serve": "./playground.sh",
         "post-install-cmd": [
+            "@composer install --working-dir=tools/phpstan",
             "chmod +x test_php_versions.sh",
             "chmod +x fetch_shops.sh",
             "chmod +x build.sh",
@@ -88,6 +87,7 @@
             "chmod +x playground.sh"
         ],
         "post-update-cmd": [
+            "@composer update --working-dir=tools/phpstan",
             "chmod +x test_php_versions.sh",
             "chmod +x fetch_shops.sh",
             "chmod +x build.sh",
