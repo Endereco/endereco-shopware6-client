@@ -1,0 +1,7 @@
+{
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "shopwarelabs/phpstan-shopware": "^0.1",
+        "spaze/phpstan-disallowed-calls": "^4.7"
+    }
+}
