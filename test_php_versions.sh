@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # Define PHP versions to test against
 versions=("8.2" "8.3" "8.4" "8.5")
