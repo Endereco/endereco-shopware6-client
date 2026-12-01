@@ -1,8 +1,8 @@
 includes:
    - ./phpstan-baseline.neon
    - ./phpstan-disallow-calls.neon
-   - ./vendor/shopwarelabs/phpstan-shopware/rules.neon
-   - ./vendor/spaze/phpstan-disallowed-calls/extension.neon
+   - ./tools/phpstan/vendor/shopwarelabs/phpstan-shopware/rules.neon
+   - ./tools/phpstan/vendor/spaze/phpstan-disallowed-calls/extension.neon
 
 parameters:
     level: 8
