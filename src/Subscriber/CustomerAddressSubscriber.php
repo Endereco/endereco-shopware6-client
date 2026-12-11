@@ -19,7 +19,10 @@ use Shopware\Core\Checkout\Customer\Aggregate\CustomerAddress\CustomerAddressCol
 use Shopware\Core\Checkout\Customer\Aggregate\CustomerAddress\CustomerAddressEntity;
 use Shopware\Core\Checkout\Customer\CustomerCollection;
 use Shopware\Core\Checkout\Customer\CustomerEvents;
+use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
+use Shopware\Core\Framework\Uuid\Uuid;
 use Shopware\Core\Framework\DataAbstractionLayer\Event\EntityLoadedEvent;
 use Shopware\Core\Framework\DataAbstractionLayer\Event\EntityWrittenEvent;
 use Shopware\Core\Framework\Event\DataMappingEvent;
@@ -523,8 +526,81 @@ class CustomerAddressSubscriber implements EventSubscriberInterface
         $output['extensions'][CustomerAddressExtension::ENDERECO_EXTENSION]['amsRequestPayload']
             = $payloadBody->toJSON();
 
+        if ($this->isSubmittedAmsStatusOutdated($input, $output, $context)) {
+            $output['extensions'][CustomerAddressExtension::ENDERECO_EXTENSION]['amsStatus']
+                = EnderecoBaseAddressExtensionEntity::AMS_STATUS_NOT_CHECKED;
+            $output['extensions'][CustomerAddressExtension::ENDERECO_EXTENSION]['amsTimestamp'] = 0;
+            $output['extensions'][CustomerAddressExtension::ENDERECO_EXTENSION]['amsPredictions'] = [];
+        }
+
         // Update the output data in the event
         $event->setOutput($output);
+    }
+
+    /**
+     * Checks whether the submitted address check result is outdated because the address was changed without
+     * a new check.
+     *
+     * The storefront address form carries the stored amsStatus and amsTimestamp as hidden fields. If the customer
+     * changes the address before the Endereco JS-SDK has finished its initialization, the stored values are
+     * submitted unchanged together with the changed address. A new check in the frontend always sets a new
+     * timestamp, so a status and timestamp equal to the stored ones combined with a changed request payload means
+     * the status refers to the old address.
+     *
+     * @param DataBag $input The submitted address data.
+     * @param array<string, mixed> $output The mapped address data including the freshly built request payload.
+     * @param Context $context The context.
+     *
+     * @return bool True if the submitted status must not be trusted.
+     */
+    private function isSubmittedAmsStatusOutdated(DataBag $input, array $output, Context $context): bool
+    {
+        $submittedExtension = $output['extensions'][CustomerAddressExtension::ENDERECO_EXTENSION];
+        if ($submittedExtension['amsStatus'] === EnderecoBaseAddressExtensionEntity::AMS_STATUS_NOT_CHECKED) {
+            return false;
+        }
+
+        $addressId = $this->resolveSubmittedAddressId($input);
+        if ($addressId === null) {
+            return false;
+        }
+
+        $storedExtension = $this->enderecoAddressExtensionRepository->search(
+            new Criteria([$addressId]),
+            $context
+        )->first();
+
+        if (!$storedExtension instanceof EnderecoBaseAddressExtensionEntity) {
+            return false;
+        }
+
+        $isStoredCheckResult = $submittedExtension['amsStatus'] === $storedExtension->getAmsStatus()
+            && $submittedExtension['amsTimestamp'] === $storedExtension->getAmsTimestamp();
+
+        if (!$isStoredCheckResult) {
+            // The frontend checked the address anew, the submitted result belongs to the submitted address.
+            return false;
+        }
+
+        return $submittedExtension['amsRequestPayload'] !== $storedExtension->getAmsRequestPayload();
+    }
+
+    /**
+     * Resolves the id of the address that is being updated.
+     *
+     * @param DataBag $input The submitted address data.
+     *
+     * @return string|null The address id or null if a new address is created.
+     */
+    private function resolveSubmittedAddressId(DataBag $input): ?string
+    {
+        $addressId = $input->get('id');
+
+        if (!is_string($addressId) || !Uuid::isValid($addressId)) {
+            return null;
+        }
+
+        return $addressId;
     }
 
     /**
