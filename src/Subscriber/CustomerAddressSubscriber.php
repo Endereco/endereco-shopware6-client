@@ -39,6 +39,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Optional;
 use Shopware\Core\Content\ImportExport\Event\ImportExportBeforeImportRecordEvent;
@@ -65,6 +66,11 @@ class CustomerAddressSubscriber implements EventSubscriberInterface
         'frontend.account.address.create',
         'frontend.account.addressmanager',
     ];
+
+    /**
+     * Constraint rejecting HTML in customer name and address fields. Available since Shopware 6.7.16.0.
+     */
+    private const NO_HTML_CONSTRAINT_CLASS = 'Shopware\Core\Framework\Validation\Constraint\NoHtml';
 
     protected SystemConfigService $systemConfigService;
 
@@ -365,7 +371,8 @@ class CustomerAddressSubscriber implements EventSubscriberInterface
      *
      * This method checks if the street splitting feature is enabled for the given sales channel.
      * If the feature is enabled, it adds the NotBlank() validation rule to 'enderecoStreet' and 'enderecoHousenumber',
-     * and sets the 'street' field as Optional().
+     * and sets the 'street' field as Optional(), keeping only the core's NoHtml rule on it.
+     * On Shopware versions that provide the NoHtml constraint (6.7.16+), it is added to both split fields.
      * This is because when street splitting is enabled, the address input form replaces the 'street' field
      * with 'enderecoStreet' and 'enderecoHousenumber'. Therefore, we need to ensure that these fields are filled,
      * while disabling the validation for the original 'street' field so that the form can be submitted.
@@ -405,19 +412,54 @@ class CustomerAddressSubscriber implements EventSubscriberInterface
                 count($pickwareDhlAddressRadioGroupData) !== 0 &&
                 $pickwareDhlAddressRadioGroupData[0] !== 'regular'
             ) {
-                // If street splitting is enabled, add NotBlank validation rule
-                // to 'enderecoStreet' and 'enderecoHousenumber'
+                // Disable required-validation in case of PickwareDhl functionality use
                 $definition->add('enderecoStreet', new Optional());
                 $definition->add('enderecoHousenumber', new Optional());
             } else {
-                // Disable required-validation in case of PickwareDhl functionality use
+                // If street splitting is enabled, add NotBlank validation rule
+                // to 'enderecoStreet' and 'enderecoHousenumber'
                 $definition->add('enderecoStreet', new NotBlank());
                 $definition->add('enderecoHousenumber', new NotBlank());
             }
 
+            // Since Shopware 6.7.16 the core rejects HTML in address fields. The split fields
+            // replace 'street' in the form, so they need the same rule to show the error there.
+            foreach (['enderecoStreet', 'enderecoHousenumber'] as $fieldName) {
+                $noHtmlConstraint = $this->createConstraintIfAvailable(
+                    self::NO_HTML_CONSTRAINT_CLASS,
+                    'VIOLATION::CONTAINS_HTML_ERROR'
+                );
+                if ($noHtmlConstraint !== null) {
+                    $definition->add($fieldName, $noHtmlConstraint);
+                }
+            }
+
             // And set the 'street' field as optional since it is replaced in the frontend form
-            $definition->set('street', new Optional());
+            // set() removes all rules, so the core's NoHtml rule (Shopware 6.7.16+) is passed again.
+            $noHtmlStreetConstraints = array_filter(
+                $definition->getProperties()['street'] ?? [],
+                static fn (Constraint $constraint): bool => is_a($constraint, self::NO_HTML_CONSTRAINT_CLASS)
+            );
+            $definition->set('street', new Optional(), ...$noHtmlStreetConstraints);
         }
+    }
+
+    /**
+     * Creates a constraint whose class only exists in some Shopware versions.
+     *
+     * @param string $className Fully qualified class name of the constraint.
+     * @param string $message The violation message passed to the constraint.
+     * @return Constraint|null The constraint, or null if the class does not exist in this Shopware version.
+     */
+    private function createConstraintIfAvailable(string $className, string $message): ?Constraint
+    {
+        if (!class_exists($className)) {
+            return null;
+        }
+
+        $constraint = new $className(message: $message);
+
+        return $constraint instanceof Constraint ? $constraint : null;
     }
 
     /**
