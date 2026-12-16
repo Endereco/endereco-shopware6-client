@@ -119,6 +119,7 @@
      {% block component_address_form_street_endereco_street_splitter %}
          {% if page.endereco_config.pluginActive and page.endereco_config.enderecoSplitStreet %}
              <div class="form-group col-8 col-md-4">
+                 {% set violationPath = null %}
                  {% if formViolations.getViolations("/enderecoStreet") is not empty %}
                      {% set violationPath = "/enderecoStreet" %}
                  {% elseif formViolations.getViolations("/#{prefix}/enderecoStreet") is not empty %}
@@ -157,6 +158,7 @@
                  {% endblock %}
              </div>
              <div class="form-group col-4 col-md-2">
+                 {% set violationPath = null %}
                  {% if formViolations.getViolations("/enderecoHousenumber") is not empty %}
                      {% set violationPath = "/enderecoHousenumber" %}
                  {% elseif formViolations.getViolations("/#{prefix}/enderecoHousenumber") is not empty %}
