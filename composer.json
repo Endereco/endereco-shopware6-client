@@ -56,18 +56,7 @@
         "test-integration": "phpunit --testsuite=integration",
         "phpcs":  "phpcs  --standard=PSR12 --extensions=php --ignore=vendor/*,shops/*,node_modules/* -p ./src",
         "phpcbf": "phpcbf --standard=PSR12 --extensions=php --ignore=vendor/*,shops/*,node_modules/* -p ./src",
-        "phpstan": [
-            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.0.0.neon --memory-limit=-1",
-            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.1.2.neon --memory-limit=-1",
-            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.3.1.neon --memory-limit=-1",
-            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.4.1.neon --memory-limit=-1",
-            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.5.1.neon --memory-limit=-1",
-            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.6.1.neon --memory-limit=-1",
-            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.7.1.neon --memory-limit=-1",
-            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.8.2.neon --memory-limit=-1",
-            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.9.0.neon --memory-limit=-1",
-            "cd tools/phpstan && vendor/bin/phpstan analyse -c ../../phpstan.6.6.10.31.neon --memory-limit=-1"
-        ],
+        "phpstan": "./run_phpstan.sh",
         "build-admin": "./build_admin.sh",
         "phpmd": "./check_phpmd.sh",
         "phpcompat": "./test_php_versions.sh",
@@ -76,6 +65,7 @@
         "post-install-cmd": [
             "@hooks",
             "chmod +x test_php_versions.sh",
+            "chmod +x run_phpstan.sh",
             "chmod +x fetch_shops.sh",
             "chmod +x build.sh",
             "chmod +x build_admin.sh",
@@ -85,6 +75,7 @@
         "post-update-cmd": [
             "@hooks",
             "chmod +x test_php_versions.sh",
+            "chmod +x run_phpstan.sh",
             "chmod +x fetch_shops.sh",
             "chmod +x build.sh",
             "chmod +x build_admin.sh",
