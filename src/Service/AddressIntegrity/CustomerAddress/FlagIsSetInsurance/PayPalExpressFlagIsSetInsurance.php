@@ -3,6 +3,7 @@
 namespace Endereco\Shopware6Client\Service\AddressIntegrity\CustomerAddress\FlagIsSetInsurance;
 
 use Endereco\Shopware6Client\Compatibility\CrefoPay\CrefoPaySessionKeys;
+use Endereco\Shopware6Client\Compatibility\ShopwarePayments\ShopwarePaymentsCustomFields;
 use Endereco\Shopware6Client\Entity\CustomerAddress\CustomerAddressExtension;
 use Endereco\Shopware6Client\Entity\EnderecoAddressExtension\CustomerAddress\EnderecoCustomerAddressExtensionCollection;
 use Endereco\Shopware6Client\Entity\EnderecoAddressExtension\CustomerAddress\EnderecoCustomerAddressExtensionEntity;
@@ -104,16 +105,23 @@ final class PayPalExpressFlagIsSetInsurance implements IntegrityInsurance
     }
 
     /**
-     * Checks if customer has been created with PayPal Express plugin.
+     * Checks if customer has been created through a PayPal Express checkout
+     * (SwagPayPal, Shopware Payments or CrefoPay).
      *
      * @param CustomerEntity $customer The customer entity to check
-     * @return bool True if PayPal Express payer ID exists
+     * @return bool True if the customer originates from a PayPal Express checkout
      */
     private function checkIfFromPayPal(CustomerEntity $customer): bool
     {
         /** @var array<string, mixed>|null $customerCustomFields */
         $customerCustomFields = $customer->getCustomFields();
         if (isset($customerCustomFields['payPalExpressPayerId'])) {
+            return true;
+        }
+
+        $shopwarePaymentsExpressMethod =
+            $customerCustomFields[ShopwarePaymentsCustomFields::EXPRESS_PAYMENT_METHOD] ?? null;
+        if ($shopwarePaymentsExpressMethod === ShopwarePaymentsCustomFields::EXPRESS_PAYMENT_METHOD_PAYPAL) {
             return true;
         }
 
