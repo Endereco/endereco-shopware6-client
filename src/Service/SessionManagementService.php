@@ -186,7 +186,9 @@ class SessionManagementService
      */
     public function closeStoredSessions(Context $context, string $salesChannelId): void
     {
-        if (!$this->session instanceof SessionInterface) {
+        $session = $this->session;
+
+        if (!$session instanceof SessionInterface) {
             return;
         }
 
@@ -198,22 +200,18 @@ class SessionManagementService
         }
 
         // Check if there are any stored sessions in 'enderecoAccountableSessions'
-        if ($this->session->get('enderecoAccountableSessions')) {
+        if ($session->get('enderecoAccountableSessions')) {
 
             /** @var string[] $existingSessionIds */
-            $existingSessionIds = $this->session->get('enderecoAccountableSessions');
+            $existingSessionIds = $session->get('enderecoAccountableSessions');
 
             // If the retrieved session IDs array is not empty, proceed to close the sessions
             if (!empty($existingSessionIds)) {
                 // Call the service method to close the sessions
                 $this->sendDoAccountings($existingSessionIds, $context, $salesChannelId);
 
-                if (!$this->session instanceof SessionInterface) {
-                    return;
-                }
-
                 // Reset the 'enderecoAccountableSessions' array in the session
-                $this->session->set('enderecoAccountableSessions', []);
+                $session->set('enderecoAccountableSessions', []);
             }
         }
     }
