@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Define Shopware versions to analyse against (one phpstan.<version>.neon per version)
-versions=("6.6.0.0" "6.6.1.2" "6.6.3.1" "6.6.4.1" "6.6.5.1" "6.6.6.1" "6.6.7.1" "6.6.8.2" "6.6.9.0" "6.6.10.31")
+versions=("6.6.0.0" "6.6.1.2" "6.6.3.1" "6.6.4.1" "6.6.5.1" "6.6.6.1" "6.6.7.1" "6.6.8.2" "6.6.9.0" "6.6.10.34")
 
 # phpstan is installed separately in tools/phpstan and runs from there
 cd "$(dirname "$0")/tools/phpstan" || exit 1
