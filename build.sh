@@ -2,7 +2,7 @@
 
 # Make store version
 rm -rf EnderecoShopware6ClientStore
-rsync -ar --exclude 'vendor' --exclude 'bin' --exclude '*.zip' --exclude 'node_modules' --exclude 'shops' ./* ./EnderecoShopware6ClientStore
+rsync -ar --exclude 'vendor' --exclude 'bin' --exclude '*.zip' --exclude 'node_modules' --exclude 'shops' --exclude 'tools' ./* ./EnderecoShopware6ClientStore
 
 # Clean up
 rm -rf EnderecoShopware6ClientStore/node_modules
@@ -52,7 +52,7 @@ rm -rf EnderecoShopware6ClientStore
 
 # Make github version
 rm -rf EnderecoShopware6Client
-rsync -ar --exclude 'vendor' --exclude 'bin' --exclude '*.zip' --exclude 'node_modules' --exclude 'shops' ./* ./EnderecoShopware6Client
+rsync -ar --exclude 'vendor' --exclude 'bin' --exclude '*.zip' --exclude 'node_modules' --exclude 'shops' --exclude 'tools' ./* ./EnderecoShopware6Client
 
 # Clean up
 rm -rf EnderecoShopware6Client/node_modules
